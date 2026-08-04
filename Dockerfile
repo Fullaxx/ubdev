@@ -8,6 +8,8 @@ LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 ENV DEBIAN_FRONTEND=noninteractive
 ENV QLIBCVERS="2.5.1"
 ENV QLIBCURL="https://github.com/wolkykim/qlibc/archive/refs/tags/v${QLIBCVERS}.tar.gz"
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # ------------------------------------------------------------------------------
 # Prepare Python requirements.txt
@@ -60,7 +62,9 @@ RUN apt-get update && \
       pixz \
       plzip \
       pv \
+      python3-dev \
       python3-pip \
+      python3-venv \
       rsync \
       run-one \
       screen \
@@ -79,8 +83,8 @@ RUN apt-get update && \
       zip \
       zlib1g-dev \
       zstd libzstd-dev && \
-    rm /usr/lib/python3*/EXTERNALLY-MANAGED && \
-    pip3 install -r /install/requirements.txt && \
+    python3 -m venv /opt/venv && \
+    /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
