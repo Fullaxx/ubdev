@@ -78,6 +78,7 @@ RUN apt-get update && \
       tshark \
       unzip \
       vim-tiny \
+      wget \
       xxd \
       xxhash \
       zip \
