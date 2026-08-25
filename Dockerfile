@@ -10,10 +10,16 @@ ENV QLIBCVERS="2.5.1"
 ENV QLIBCURL="https://github.com/wolkykim/qlibc/archive/refs/tags/v${QLIBCVERS}.tar.gz"
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
+ENV GOPATH="/opt/go"
+ENV GOBIN="/opt/go/bin"
+ENV GOMODCACHE="/opt/go/pkg/mod"
+ENV GOCACHE="/opt/go/cache"
+ENV PATH="/opt/go/bin:/usr/local/go/bin:${PATH}"
 
 # ------------------------------------------------------------------------------
-# Prepare Python requirements.txt
+# Prepare Python requirements.txt and scripts
 COPY requirements.txt /install/requirements.txt
+COPY scripts /install/scripts
 
 # ------------------------------------------------------------------------------
 # Create a docker image suitable for development
@@ -99,6 +105,27 @@ RUN cd /tmp && \
     cd /tmp && cp -r qlibc-${QLIBCVERS}/doc/html /usr/share/doc/qlibc-${QLIBCVERS}/ && \
     rm -rf qlibc-${QLIBCVERS} qlibc-${QLIBCVERS}.tar.gz && \
     ldconfig
+
+# ------------------------------------------------------------------------------
+# Install golang
+RUN /install/scripts/add_golang.sh
+
+# ------------------------------------------------------------------------------
+# Install Go developer tools
+RUN /install/scripts/add_golang_tools.sh
+
+# ------------------------------------------------------------------------------
+# Pre-stage the Go module cache (mirrors the pip pre-staging above)
+COPY go.mod go.sum /install/
+RUN cd /install && go mod download
+
+# ------------------------------------------------------------------------------
+# Lock Go to fully offline operation now that toolchain/tools/cache are staged.
+# Deliberately NOT set earlier: GOPROXY=off would break the network-dependent
+# RUN steps above if set that early.
+ENV GOTOOLCHAIN="local"
+ENV GOFLAGS="-mod=readonly"
+ENV GOPROXY="off"
 
 # ------------------------------------------------------------------------------
 # Define default command
