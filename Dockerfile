@@ -80,6 +80,7 @@ RUN apt-get update && \
       tmux \
       tree \
       tshark \
+      unar \
       unzip \
       vim-tiny \
       wget \
