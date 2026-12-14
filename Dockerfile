@@ -35,6 +35,7 @@ RUN apt-get update && \
       dtach \
       file \
       gdb \
+      gdu \
       git \
       hping3 \
       iproute2 \
