@@ -44,13 +44,14 @@ RUN apt-get update && \
       python3-venv \
       ... && \
     python3 -m venv /opt/venv && \
-    /opt/venv/bin/pip install -r /install/requirements.txt && \
+    PIP_NO_CACHE_DIR=1 /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 ```
 
 - `python3-venv` provides the stdlib `venv` module; `python3-dev` provides the headers packages need to build C extensions (e.g. TA-Lib). This image already ships `build-essential`, so the toolchain itself was never the gap — just the missing Python headers and the venv.
 - `python3 -m venv /opt/venv` (no `--system-site-packages`) creates an isolated interpreter and `site-packages` entirely under `/opt/venv` — it cannot write into `/usr/lib/python3/dist-packages` no matter what, so it's structurally incapable of touching anything `apt`/`dpkg` manages.
+- `PIP_NO_CACHE_DIR=1` stops pip from keeping a copy of everything it downloads in `/root/.cache/pip`. Nothing would ever read that copy, since the packages are already installed in `/opt/venv`, but it would stay in the image layer: about 300 MB. It's an environment variable rather than `--no-cache-dir` because pip doesn't pass that flag on to the subprocess that fetches build tools for packages published only as source (e.g. `docopt`), and that subprocess still writes to the cache (about 1.2 MB). Set on this one command rather than as an `ENV`, it leaves pip's caching alone in running containers and in images built `FROM` this one.
 - `ENV VIRTUAL_ENV` / `ENV PATH` make `/opt/venv/bin` the default `python3`/`pip3` everywhere: interactive shells, non-interactive `RUN`/`CMD` steps, and any downstream image built `FROM ghcr.io/fullaxx/ubdev` — no `source .../activate` required anywhere.
 - The system Python's `EXTERNALLY-MANAGED` marker is left alone, exactly as PEP 668 intends.
 - The separate `qlibc` build stage later in the Dockerfile is unrelated — it's a native C library installed via `./configure && make && make install`, not a Python package.

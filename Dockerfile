@@ -22,6 +22,7 @@ COPY scripts /install/scripts
 # ------------------------------------------------------------------------------
 # Create a docker image suitable for development
 # libpcap0.8-dbg is not available in jammy
+# PIP_NO_CACHE_DIR=1 keeps pip's download cache out of the image (PYTHON_VENV.md)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       calc \
@@ -91,7 +92,7 @@ RUN apt-get update && \
       zlib1g-dev \
       zstd libzstd-dev && \
     python3 -m venv /opt/venv && \
-    /opt/venv/bin/pip install -r /install/requirements.txt && \
+    PIP_NO_CACHE_DIR=1 /opt/venv/bin/pip install -r /install/requirements.txt && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
