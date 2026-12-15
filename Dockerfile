@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
-# Base Image : Ubuntu 26.04 LTS (Resolute Raccoon)
-# Support    : Apr 2026 - May 2031
-FROM ubuntu:26.04
+# Base Image : Ubuntu 24.04 LTS (Noble Numbat)
+# Support    : Apr 2024 - May 2029
+FROM ubuntu:24.04
 LABEL author="Brett Kuskie <fullaxx@gmail.com>"
 
 # ------------------------------------------------------------------------------
@@ -23,7 +23,6 @@ COPY scripts /install/scripts
 # ------------------------------------------------------------------------------
 # Create a docker image suitable for development
 # libpcap0.8-dbg is not available in jammy
-# libnet1-dbg is not available in resolute (26.04 ships no -dbg packages)
 # PIP_NO_CACHE_DIR=1 keeps pip's download cache out of the image (PYTHON_VENV.md)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
