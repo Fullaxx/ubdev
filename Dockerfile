@@ -48,7 +48,7 @@ RUN apt-get update && \
       libgcrypt20-dev \
       libhiredis-dev \
       libmicrohttpd-dev \
-      libnet1-dev libnet1-dbg \
+      libnet1-dev \
       libpcap-dev \
       libsqlite3-dev \
       libssl-dev \
