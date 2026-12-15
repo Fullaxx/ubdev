@@ -76,13 +76,17 @@ zstandard
 
 zxc-compress
 
+# WEB GUI SUPPORT
+starlette
+uvicorn
+websockets
+
+# Alternatives to weebsockets
+# aiohttp
+# picows
+
 # Websocket library (Should look into alpacas Stream class)
 # wsaccel is deprecated
 #rel
 #websocket-client
 #wsaccel
-
-# WEB GUI SUPPORT
-starlette
-uvicorn
-websockets
